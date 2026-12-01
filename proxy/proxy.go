@@ -221,7 +221,7 @@ func (p *Proxy) responseMetadata(st grpc.ServerTransportStream, resp *payload.Pa
 	}
 
 	var rpcMetadata map[string]string
-	err := json.Unmarshal(resp.Context, &rpcMetadata)
+	err := json.Unmarshal(resp.Context, &rpcMetadata, jsontext.AllowInvalidUTF8(true))
 	if err != nil {
 		return err
 	}
@@ -240,7 +240,7 @@ func (p *Proxy) responseMetadata(st grpc.ServerTransportStream, resp *payload.Pa
 		// New API headers
 		if len(md.Get(headers)) > 0 {
 			mdh := make(map[string]any)
-			err = json.Unmarshal([]byte(md.Get(headers)[0]), &mdh)
+			err = json.Unmarshal([]byte(md.Get(headers)[0]), &mdh, jsontext.AllowInvalidUTF8(true))
 			if err != nil {
 				// we don't need to return this error, log it
 				p.log.Error("error unmarshalling headers", "error", err)
@@ -261,7 +261,7 @@ func (p *Proxy) responseMetadata(st grpc.ServerTransportStream, resp *payload.Pa
 		// New API trailers
 		if len(md.Get(trailers)) > 0 {
 			mdh := make(map[string]any)
-			err = json.Unmarshal([]byte(md.Get(trailers)[0]), &mdh)
+			err = json.Unmarshal([]byte(md.Get(trailers)[0]), &mdh, jsontext.AllowInvalidUTF8(true))
 			if err != nil {
 				// we don't need to return this error, log it
 				p.log.Error("error unmarshalling trailers", "error", err)
