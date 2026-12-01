@@ -1,5 +1,12 @@
 # Changelog
 
+## [6.0.2](https://github.com/roadrunner-server/grpc/compare/v6.0.1...v6.0.2) (2026-12-01)
+
+
+### Bug Fixes
+
+* **grpc:** replace invalid UTF-8 bytes in response metadata JSON ([#160](https://github.com/roadrunner-server/grpc/issues/160)) ([f90eafb](https://github.com/roadrunner-server/grpc/commit/f90eafbbc56c6cc89290d9980f721eacc6d5a5b5))
+
 ## 6.0.1 (2026-12-01)
 
 ### 🎯 Core
