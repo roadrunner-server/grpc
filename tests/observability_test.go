@@ -120,7 +120,7 @@ func TestStatusEndpoints(t *testing.T) {
 	t.Run("unknown plugin reports nothing", func(t *testing.T) {
 		code, body := get(t, "http://"+statusAddr+"/health?plugin=not-registered")
 
-		require.Equal(t, http.StatusOK, code)
+		require.Equal(t, http.StatusServiceUnavailable, code)
 		require.JSONEq(t, `[]`, body)
 	})
 }
