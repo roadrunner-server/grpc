@@ -2,6 +2,7 @@ package proxy
 
 import (
 	stderr "errors"
+	"log/slog"
 	"testing"
 
 	"github.com/roadrunner-server/errors"
@@ -79,6 +80,79 @@ func TestMakePayloadJSON(t *testing.T) {
 			err := p.makePayload(ctx, "method", &codec.RawMessage{}, pld)
 			require.NoError(t, err)
 			require.Equal(t, tt.wantContext, string(pld.Context))
+		})
+	}
+}
+
+type mockServerTransportStream struct {
+	headers  metadata.MD
+	trailers metadata.MD
+}
+
+func (m *mockServerTransportStream) Method() string {
+	return "/test/method"
+}
+
+func (m *mockServerTransportStream) SetHeader(md metadata.MD) error {
+	m.headers = metadata.Join(m.headers, md)
+	return nil
+}
+
+func (m *mockServerTransportStream) SendHeader(md metadata.MD) error {
+	return m.SetHeader(md)
+}
+
+func (m *mockServerTransportStream) SetTrailer(md metadata.MD) error {
+	m.trailers = metadata.Join(m.trailers, md)
+	return nil
+}
+
+func TestResponseMetadataJSON(t *testing.T) {
+	tests := []struct {
+		name         string
+		context      []byte
+		wantHeaders  metadata.MD
+		wantTrailers metadata.MD
+	}{
+		{
+			name:        "legacy binary metadata",
+			context:     []byte("{\"key-bin\":\"\xff\"}"),
+			wantHeaders: metadata.MD{"key-bin": {"\ufffd"}},
+		},
+		{
+			name:        "new api binary header",
+			context:     []byte("{\"headers\":\"{\\\"x-bin\\\":\\\"\xff\\\"}\"}"),
+			wantHeaders: metadata.MD{"x-bin": {"\ufffd"}},
+		},
+		{
+			name:         "new api binary trailer",
+			context:      []byte("{\"trailers\":\"{\\\"t-bin\\\":\\\"\xff\\\"}\"}"),
+			wantTrailers: metadata.MD{"t-bin": {"\ufffd"}},
+		},
+		{
+			name:        "new api text header",
+			context:     []byte("{\"headers\":\"{\\\"x-key\\\":\\\"<val>\\\"}\"}"),
+			wantHeaders: metadata.MD{"x-key": {"<val>"}},
+		},
+		{
+			name:        "new api nested invalid utf-8 header",
+			context:     []byte(`{"headers":"{\"x-bin\":\"\\ud800\"}"}`),
+			wantHeaders: metadata.MD{"x-bin": {"\ufffd"}},
+		},
+		{
+			name:         "new api nested invalid utf-8 trailer",
+			context:      []byte(`{"trailers":"{\"t-bin\":\"\\ud800\"}"}`),
+			wantTrailers: metadata.MD{"t-bin": {"\ufffd"}},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			p := &Proxy{name: "test", log: slog.New(slog.DiscardHandler)}
+			st := &mockServerTransportStream{}
+			err := p.responseMetadata(st, &payload.Payload{Context: tt.context})
+			require.NoError(t, err)
+			require.Equal(t, tt.wantHeaders, st.headers)
+			require.Equal(t, tt.wantTrailers, st.trailers)
 		})
 	}
 }
