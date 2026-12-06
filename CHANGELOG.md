@@ -1,11 +1,11 @@
 # Changelog
 
-## [6.1.0](https://github.com/roadrunner-server/grpc/compare/v6.0.2...v6.1.0) (2026-12-06)
+## 6.1.0 (2026-12-06)
 
+### 🎯 Core
 
-### Features
-
-* support multiple listen addresses in grpc plugin ([#162](https://github.com/roadrunner-server/grpc/issues/162)) ([6e1fa41](https://github.com/roadrunner-server/grpc/commit/6e1fa41966b038a0174148349e10704702f4b06f))
+- ✨ **Multi-address binding**: Accept either a single listen address string or a list of addresses in `grpc.listen`, bind and serve all gRPC listeners concurrently, and guard `Serve()` against starting after `Stop()`. See [PR #162](https://github.com/roadrunner-server/grpc/pull/162) and [roadrunner#2448](https://github.com/roadrunner-server/roadrunner/issues/2448).
+- 📦 **Dependencies**: Update `github.com/roadrunner-server/tcplisten` to `v1.7.0`.
 
 ## [6.0.2](https://github.com/roadrunner-server/grpc/compare/v6.0.1...v6.0.2) (2026-12-01)
 
