@@ -1,5 +1,12 @@
 # Changelog
 
+## [6.1.0](https://github.com/roadrunner-server/grpc/compare/v6.0.2...v6.1.0) (2026-12-06)
+
+
+### Features
+
+* support multiple listen addresses in grpc plugin ([#162](https://github.com/roadrunner-server/grpc/issues/162)) ([6e1fa41](https://github.com/roadrunner-server/grpc/commit/6e1fa41966b038a0174148349e10704702f4b06f))
+
 ## [6.0.2](https://github.com/roadrunner-server/grpc/compare/v6.0.1...v6.0.2) (2026-12-01)
 
 
