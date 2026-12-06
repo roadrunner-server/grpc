@@ -138,6 +138,9 @@ func (p *Plugin) Serve() chan error {
 
 	p.mu.Lock()
 	defer p.mu.Unlock()
+	if p.stopped {
+		return errCh
+	}
 
 	// NewPool returns a concrete *static_pool.Pool; on error it is a nil
 	// pointer. Assigning it directly to the api.Pool interface field would
@@ -157,7 +160,9 @@ func (p *Plugin) Serve() chan error {
 		errCh <- errors.E(op, err)
 		return errCh
 	}
-	p.gPool = gPool
+	if gPool != nil {
+		p.gPool = gPool
+	}
 
 	p.server, err = p.createGRPCserver(p.interceptors)
 	if err != nil {
@@ -168,10 +173,6 @@ func (p *Plugin) Serve() chan error {
 	listeners, err := tcplisten.CreateListenersWithOptions(p.config.Listen.Slice(), p.config.UnixSocket)
 	if err != nil {
 		errCh <- errors.E(op, err)
-		return errCh
-	}
-	if p.stopped {
-		closeListeners(listeners)
 		return errCh
 	}
 	p.listeners = listeners
