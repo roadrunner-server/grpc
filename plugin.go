@@ -5,6 +5,7 @@ import (
 	"context"
 	stderr "errors"
 	"log/slog"
+	"net"
 	"sync"
 
 	"github.com/prometheus/client_golang/prometheus"
@@ -45,6 +46,8 @@ type Plugin struct {
 	config       *Config
 	gPool        api.Pool
 	server       *grpc.Server
+	listeners    []net.Listener
+	stopped      bool
 	rrServer     api.Server
 	healthServer *HealthCheckServer
 
@@ -135,6 +138,9 @@ func (p *Plugin) Serve() chan error {
 
 	p.mu.Lock()
 	defer p.mu.Unlock()
+	if p.stopped {
+		return errCh
+	}
 
 	// NewPool returns a concrete *static_pool.Pool; on error it is a nil
 	// pointer. Assigning it directly to the api.Pool interface field would
@@ -154,7 +160,9 @@ func (p *Plugin) Serve() chan error {
 		errCh <- errors.E(op, err)
 		return errCh
 	}
-	p.gPool = gPool
+	if gPool != nil {
+		p.gPool = gPool
+	}
 
 	p.server, err = p.createGRPCserver(p.interceptors)
 	if err != nil {
@@ -162,11 +170,12 @@ func (p *Plugin) Serve() chan error {
 		return errCh
 	}
 
-	l, err := tcplisten.CreateListenerWithOptions(p.config.Listen, p.config.UnixSocket)
+	listeners, err := tcplisten.CreateListenersWithOptions(p.config.Listen.Slice(), p.config.UnixSocket)
 	if err != nil {
 		errCh <- errors.E(op, err)
 		return errCh
 	}
+	p.listeners = listeners
 
 	p.healthServer = NewHeathServer(p, p.log)
 	p.healthServer.RegisterServer(p.server)
@@ -177,21 +186,40 @@ func (p *Plugin) Serve() chan error {
 		p.log.Info("grpc server was started", "address", p.config.Listen)
 
 		p.healthServer.SetServingStatus(grpc_health_v1.HealthCheckResponse_SERVING)
-		err = p.server.Serve(l)
-		p.healthServer.Shutdown()
-		if err != nil {
-			// skip errors when stopping the server
-			if stderr.Is(err, grpc.ErrServerStopped) {
-				return
-			}
 
-			p.log.Error("grpc server was stopped", "error", err)
-			errCh <- errors.E(op, err)
-			return
+		var (
+			wg       sync.WaitGroup
+			errMu    sync.Mutex
+			firstErr error
+		)
+		for _, l := range listeners {
+			wg.Go(func() {
+				if errS := p.server.Serve(l); errS != nil && !stderr.Is(errS, grpc.ErrServerStopped) {
+					errMu.Lock()
+					if firstErr == nil {
+						firstErr = errors.E(op, errS)
+					}
+					errMu.Unlock()
+					p.server.Stop()
+				}
+			})
+		}
+		wg.Wait()
+		p.healthServer.Shutdown()
+
+		if firstErr != nil {
+			p.log.Error("grpc server was stopped", "error", firstErr)
+			errCh <- firstErr
 		}
 	}()
 
 	return errCh
+}
+
+func closeListeners(listeners []net.Listener) {
+	for _, l := range listeners {
+		_ = l.Close()
+	}
 }
 
 // registerReflection enables gRPC server reflection on p.server. When the
@@ -221,6 +249,7 @@ func (p *Plugin) Stop(ctx context.Context) error {
 	go func() {
 		p.mu.Lock()
 		defer p.mu.Unlock()
+		p.stopped = true
 
 		if p.healthServer != nil {
 			p.healthServer.SetServingStatus(grpc_health_v1.HealthCheckResponse_NOT_SERVING)
@@ -229,6 +258,9 @@ func (p *Plugin) Stop(ctx context.Context) error {
 		if p.server != nil {
 			p.server.GracefulStop()
 		}
+
+		closeListeners(p.listeners)
+		p.listeners = nil
 
 		if p.healthServer != nil {
 			p.healthServer.Shutdown()
