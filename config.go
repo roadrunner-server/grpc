@@ -26,7 +26,7 @@ const (
 )
 
 type Config struct {
-	Listen     string                       `mapstructure:"listen"`
+	Listen     tcplisten.Addresses          `mapstructure:"listen"`
 	UnixSocket *tcplisten.UnixSocketOptions `mapstructure:"unix_socket"`
 	Proto      []string                     `mapstructure:"proto"`
 
@@ -64,10 +64,15 @@ func (c *Config) InitDefaults() error { //nolint:gocyclo,gocognit
 
 	c.GrpcPool.InitDefaults()
 
-	if !strings.Contains(c.Listen, ":") {
-		return errors.E(op, errors.Errorf("malformed grpc address, provided: %s", c.Listen))
+	if err := tcplisten.ValidateAddresses(c.Listen.Slice()); err != nil {
+		return errors.E(op, err)
 	}
-	if err := c.UnixSocket.Validate(c.Listen); err != nil {
+	for _, addr := range c.Listen.Slice() {
+		if !strings.Contains(addr, ":") {
+			return errors.E(op, errors.Errorf("malformed grpc address, provided: %s", addr))
+		}
+	}
+	if err := c.UnixSocket.ValidateAddresses(c.Listen.Slice()); err != nil {
 		return errors.E(op, fmt.Errorf("grpc.unix_socket: %w", err))
 	}
 
