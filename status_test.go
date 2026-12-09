@@ -81,10 +81,11 @@ func TestPluginStatusAndReady(t *testing.T) {
 			readyCode:  http.StatusOK,
 		},
 		{
+			// A busy worker is active but not ready.
 			name:       "working worker",
 			pool:       &fakeStatusPool{workers: []*worker.Process{newWorker(t, fsm.StateWorking)}},
 			statusCode: http.StatusOK,
-			readyCode:  http.StatusOK,
+			readyCode:  http.StatusServiceUnavailable,
 		},
 	}
 
