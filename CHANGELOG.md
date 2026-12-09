@@ -1,5 +1,12 @@
 # Changelog
 
+## [6.1.1](https://github.com/roadrunner-server/grpc/compare/v6.1.0...v6.1.1) (2026-12-09)
+
+
+### Reverts
+
+* **status:** require ready worker in Ready check ([#164](https://github.com/roadrunner-server/grpc/issues/164)) ([b9b8497](https://github.com/roadrunner-server/grpc/commit/b9b8497d434fc67978ab66d1f09db77924052510))
+
 ## 6.1.0 (2026-12-06)
 
 ### 🎯 Core
