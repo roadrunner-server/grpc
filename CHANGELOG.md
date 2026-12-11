@@ -1,11 +1,11 @@
 # Changelog
 
-## [6.1.1](https://github.com/roadrunner-server/grpc/compare/v6.1.0...v6.1.1) (2026-12-09)
+## 6.1.1 (2026-12-11)
 
+### 🎯 Core
 
-### Reverts
-
-* **status:** require ready worker in Ready check ([#164](https://github.com/roadrunner-server/grpc/issues/164)) ([b9b8497](https://github.com/roadrunner-server/grpc/commit/b9b8497d434fc67978ab66d1f09db77924052510))
+- 🐛 **Idle-worker readiness**: Restore `Ready()` to require at least one idle worker (`fsm.StateReady`) while preserving `IsActive()` in `Status()` and nil-pool guards. See [PR #164](https://github.com/roadrunner-server/grpc/pull/164).
+- 📦 **Dependencies**: Update `github.com/roadrunner-server/goridge/v4` to `v4.0.2`, `google.golang.org/grpc` to `v1.85.1`, OpenTelemetry packages (`otel`, `otel/sdk`, `jaeger` to `v1.48.0`; `otelgrpc` to `v0.73.0`), test dependencies, and the Go toolchain in `go.mod`, `tests/go.mod`, and `go.work` to `go1.27.5`.
 
 ## 6.1.0 (2026-12-06)
 
