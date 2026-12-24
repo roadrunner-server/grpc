@@ -5,16 +5,16 @@ go 1.27.0
 toolchain go1.27.5
 
 require (
-	github.com/roadrunner-server/config/v6 v6.0.1
+	github.com/roadrunner-server/config/v6 v6.0.2
 	github.com/roadrunner-server/endure/v2 v2.7.2
 	github.com/roadrunner-server/goridge/v4 v4.0.2
 	github.com/roadrunner-server/grpc/v6 v6.1.1
 	github.com/roadrunner-server/logger/v6 v6.0.1
 	github.com/roadrunner-server/metrics/v6 v6.2.0
-	github.com/roadrunner-server/protoreg/v6 v6.0.0
+	github.com/roadrunner-server/protoreg/v6 v6.0.1
 	github.com/roadrunner-server/resetter/v6 v6.0.0
 	github.com/roadrunner-server/rpc/v6 v6.1.0
-	github.com/roadrunner-server/server/v6 v6.2.0
+	github.com/roadrunner-server/server/v6 v6.2.1
 	github.com/roadrunner-server/status/v6 v6.1.0
 	github.com/stretchr/testify v1.12.1
 	go.opentelemetry.io/otel/sdk v1.48.0
@@ -46,9 +46,9 @@ require (
 	github.com/petermattis/goid v0.0.0-20261222111400-54e79c568818 // indirect
 	github.com/prometheus/client_golang v1.25.0 // indirect
 	github.com/prometheus/client_model v0.6.3 // indirect
-	github.com/prometheus/common v0.74.0 // indirect
+	github.com/prometheus/common v0.75.0 // indirect
 	github.com/prometheus/procfs v0.23.0 // indirect
-	github.com/roadrunner-server/api-go/v6 v6.1.0 // indirect
+	github.com/roadrunner-server/api-go/v6 v6.1.1 // indirect
 	github.com/roadrunner-server/api-plugins/v6 v6.0.0 // indirect
 	github.com/roadrunner-server/errors v1.6.0 // indirect
 	github.com/roadrunner-server/events v1.1.0 // indirect
