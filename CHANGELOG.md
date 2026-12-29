@@ -1,11 +1,10 @@
 # Changelog
 
-## [6.1.2](https://github.com/roadrunner-server/grpc/compare/v6.1.1...v6.1.2) (2026-12-29)
+## 6.1.2 (2026-12-29)
 
+### 🎯 Core
 
-### Miscellaneous Chores
-
-* **release:** prepare v6.1.2 release ([e2617c7](https://github.com/roadrunner-server/grpc/commit/e2617c7550f1cd5dbcfcb5a4cfe0633310328053))
+- 📦 **Dependencies**: Update `github.com/roadrunner-server/endure/v2` to `v2.7.3`, `github.com/roadrunner-server/pool/v2` to `v2.1.1`, `github.com/roadrunner-server/events` to `v1.1.1`, `google.golang.org/grpc` to `v1.86.0`, `github.com/bmatcuk/doublestar/v4` to `v4.10.9`, `google.golang.org/genproto`, `golang.org/x/net`, and `golang.org/x/text`.
 
 ## 6.1.1 (2026-12-11)
 
