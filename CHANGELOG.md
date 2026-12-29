@@ -1,5 +1,12 @@
 # Changelog
 
+## [6.1.2](https://github.com/roadrunner-server/grpc/compare/v6.1.1...v6.1.2) (2026-12-29)
+
+
+### Miscellaneous Chores
+
+* **release:** prepare v6.1.2 release ([e2617c7](https://github.com/roadrunner-server/grpc/commit/e2617c7550f1cd5dbcfcb5a4cfe0633310328053))
+
 ## 6.1.1 (2026-12-11)
 
 ### 🎯 Core
